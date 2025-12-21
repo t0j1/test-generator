@@ -85,60 +85,90 @@
 
 <!-- ========== Print Sheet (Hidden on screen, visible when printing) ========== -->
 <div id="print-sheet" class="print-section">
-  <div class="print-compact-sheet">
-      <!-- ヘッダー -->
-      <div class="print-compact-header">
-        <div class="print-compact-title">
-          [1～<%= @test_sheet.question_count %>] 
-          <%= @test_sheet.created_at.strftime('%-m/%d') %><%= @test_sheet.subject.name %>
-          <span class="print-name-label">名前：</span>
-          <span class="print-name-line"></span>
+  <div class="print-sheet-container">
+    
+    <!-- ヘッダー: タイトル + 名前 + 得点 -->
+    <div class="print-header">
+      <div class="print-header-title">小テストジェネレーター</div>
+      <div class="print-header-info">
+        <div class="print-test-info">
+          <%= @test_sheet.subject.name %>ターゲット1900 <%= @test_sheet.unit.name %>の1～<%= @test_sheet.question_count %>番のランダム<%= @test_sheet.question_count %>問
+        </div>
+        <div class="print-header-inputs">
+          <div class="print-name-field">
+            <span class="print-label">名前</span>
+            <div class="print-input-box"></div>
+          </div>
+          <div class="print-score-field">
+            <span class="print-score-text">/<%= @test_sheet.question_count %>点</span>
+          </div>
         </div>
       </div>
+    </div>
 
-      <!-- 4列テーブル -->
-      <table class="print-compact-table">
-        <tbody>
-          <% 
-            # 問題を2列に分割（左右に配置）
-            half = (@test_sheet.question_count / 2.0).ceil
-            left_questions = @questions[0...half]
-            right_questions = @questions[half..-1] || []
+    <!-- メインコンテンツ: 2カラムの単語リスト -->
+    <table class="print-word-table">
+      <tbody>
+        <% 
+          # 問題を2列に分割（左右に配置）
+          half = (@test_sheet.question_count / 2.0).ceil
+          left_questions = @questions[0...half]
+          right_questions = @questions[half..-1] || []
+          
+          max_rows = [left_questions.length, right_questions.length].max
+          
+          max_rows.times do |index|
+            left_q = left_questions[index]
+            right_q = right_questions[index]
+        %>
+          <tr>
+            <!-- 左列: 番号 -->
+            <td class="print-cell-number">
+              <%= left_q ? left_q.question_order : '' %>
+            </td>
             
-            left_questions.each_with_index do |left_q, index|
-              right_q = right_questions[index]
-          %>
-            <tr>
-              <!-- 左列: 番号 -->
-              <td class="print-compact-cell-number">
-                <%= left_q.question_order %>
-              </td>
-              
-              <!-- 左列: 単語 -->
-              <td class="print-compact-cell-word">
-                <%= left_q.question.question_text %>
-              </td>
-              
-              <!-- 右列: 番号 -->
-              <td class="print-compact-cell-number">
-                <%= right_q ? right_q.question_order : '' %>
-              </td>
-              
-              <!-- 右列: 単語 -->
-              <td class="print-compact-cell-word">
-                <%= right_q ? right_q.question.question_text : '' %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
+            <!-- 左列: 単語 -->
+            <td class="print-cell-word">
+              <%= left_q ? left_q.question.question_text : '' %>
+            </td>
+            
+            <!-- 左列: 解答欄 -->
+            <td class="print-cell-answer"></td>
+            
+            <!-- 右列: 番号 -->
+            <td class="print-cell-number">
+              <%= right_q ? right_q.question_order : '' %>
+            </td>
+            
+            <!-- 右列: 単語 -->
+            <td class="print-cell-word">
+              <%= right_q ? right_q.question.question_text : '' %>
+            </td>
+            
+            <!-- 右列: 解答欄 -->
+            <td class="print-cell-answer"></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
 
-      <!-- QRコード（テーブル下） -->
-      <div class="print-compact-qr">
-        <%= image_tag "https://api.qrserver.com/v1/create-qr-code/?size=60x60&data=#{test_sheet_url(@test_sheet)}", 
-                      alt: "QRコード" %>
-        <div class="print-qr-label">解答確認用</div>
+    <!-- フッター: 注意書き + QRコード -->
+    <div class="print-footer">
+      <div class="print-footer-note">
+        <p class="print-note-text">
+          中学・高校生用ターゲットプリントの作成は、小テストジェネレーター
+          (https://www.printgenerator.net/) で簡単に作成！参考書にある順番（前←→後）で
+          期間設定可能で印刷してください。（英→日）（日→英）の2種類があります。
+          日本語の意味はターゲット本の中から1つを表示します。詳細は参考書をご確認ください。
+          （カッコ）があったら、カッコの中も含めて解答してください。
+        </p>
+      </div>
+      <div class="print-footer-qr">
+        <%= image_tag "https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=#{test_sheet_url(@test_sheet)}", 
+                      alt: "QRコード",
+                      class: "print-qr-image" %>
       </div>
     </div>
+
   </div>
 </div>
